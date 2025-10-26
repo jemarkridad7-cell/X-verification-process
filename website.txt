@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Account Verification</title>
+<style>
+  :root {
+    --bg-dark: #000000;
+    --card-bg: #ffffff;
+    --card-border: rgba(255,255,255,0.1);
+    --text-main: #000000;
+    --text-muted: #6b7280;
+    --border-gray: #d1d5db;
+    --tab-bg: #f3f4f6;
+    --tab-border: #e5e7eb;
+    --tab-active-bg: #dbe1ff;
+    --btn-blue: #1a4bff;
+    --btn-blue-hover: #153ad1;
+
+    --dash-bg-top: #041026;
+    --dash-bg-bottom: #071126;
+    --dash-card: #0b1726;
+    --dash-muted: #9aa7bf;
+    --dash-accent: #2b6ef6;
+    --dash-accent-hover: #1a4bff;
+
+    --copy-bg: #1a1a1a;
+    --copy-text: #ffffff;
+  }
+
+  * {
+    box-sizing: border-box;
+    font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+
+  body {
+    background-color: var(--bg-dark);
+    color: #fff;
+    margin: 0;
+    min-height: 100vh;
+    padding: 40px 12px 60px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  /* X logo at top (always visible) */
+  .x-logo {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 16px;
+  }
+  .x-logo img {
+    width: 70px;
+    height: auto;
+    filter: drop-shadow(0 0 4px rgba(255,255,255,0.6));
+  }
+
+  /* Main white card that matches your Step 1 style */
+  .wrapper {
+    width: 100%;
+    max-width: 760px;
+    background: var(--card-bg);
+    border-radius: 8px;
+    border: 1px solid var(--card-border);
+    padding: 24px;
+    color: var(--text-main);
+  }
+
+  .title {
+    text-align: center;
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--text-main);
+    margin: 0 0 8px;
+  }
+
+  .subtitle {
+    text-align: center;
+    font-size: 14px;
+    color: var(--text-muted);
+    margin: 0 0 20px;
+    line-height: 1.4;
+  }
+
+  /* Tabs row (Start / Wallet / Complete) */
+  .steps-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 24px;
+    justify-content: center;
+  }
+
+  .step-tab {
+    background: var(--tab-bg);
+    border: 1px solid var(--tab-border);
+    border-radius: 4px;
+    font-size: 14px;
+    color: #1f2937;
+    padding: 10px 16px;
+    min-width: 220px;
+    text-align: center;
+    font-weight: 500;
+  }
+
+  .step-tab.active {
+    background: var(--tab-active-bg);
+    font-weight: 600;
+  }
+
+  /* Form fields (Step 1 look) */
+  .form-block {
+    margin-bottom: 16px;
+    max-width: 360px;
+  }
+
+  .form-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #1f2937;
+    margin-bottom: 4px;
+  }
+
+  .text-input {
+    width: 100%;
+    padding: 8px 10px;
+    font-size: 13px;
+    border-radius: 2px;
+    border: 1px solid var(--border-gray);
+    color: #000;
+    background: #fff;
+  }
+
+  .text-input::placeholder {
+    color: #6b7280;
+  }
+
+  .text-input:focus {
+    outline: none;
+    border-color: #2563eb;
+    box-shadow: 0 0 0 2px rgba(37,99,235,0.15);
+  }
+
+  /* Actions row for buttons */
+  .actions-row {
+    display: flex;
+    justify-content: center;
+    margin-top: 24px;
+  }
+
+  .btn-blue {
+    background-color: var(--btn-blue);
+    color: #ffffff;
+    border: none;
+    border-radius: 4px;
+    padding: 10px 16px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    min-width: 110px;
+  }
+
+  .btn-blue:hover {
+    background-color: var(--btn-blue-hover);
+  }
+
+  /* Step 2 wallet styles */
+  .wallet-container {
+    background: linear-gradient(180deg, var(--dash-bg-top), var(--dash-bg-bottom));
+    border-radius: 12px;
+    padding: 20px;
+    color: #fff;
+    max-width: 100%;
+  }
+
+  .wallet-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    row-gap: 6px;
+    margin-bottom: 16px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #fff;
+  }
+
+  .wallet-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px,1fr));
+    gap: 20px;
+  }
+
+  .wallet-card {
+    background: var(--dash-card);
+    border-radius: 10px;
+    padding: 18px;
+  }
+
+  .wallet-title {
+    color: var(--dash-muted);
+    text-transform: uppercase;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: .02em;
+    margin-bottom: 6px;
+  }
+
+  .wallet-amount {
+    color: #fff;
+    font-size: 28px;
+    font-weight: 700;
+    margin: 6px 0 14px;
+  }
+
+  .wallet-desc {
+    font-size: 12px;
+    color: var(--dash-muted);
+    line-height: 1.4;
+    margin-bottom: 10px;
+  }
+
+  .wallet-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .dash-input,
+  .dash-select {
+    background: rgba(255,255,255,0.05);
+    color: #fff;
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 6px;
+    padding: 8px 10px;
+    font-size: 14px;
+    min-width: 110px;
+    outline: none;
+  }
+
+  .dash-input::placeholder {
+    color: #9aa7bf;
+  }
+
+  .wallet-btn {
+    background: var(--dash-accent);
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    padding: 8px 14px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .wallet-btn:hover {
+    background: var(--dash-accent-hover);
+  }
+
+  .wallet-btn.secondary {
+    background: transparent;
+    border: 1px solid rgba(255,255,255,0.3);
+    color: var(--dash-accent);
+  }
+
+  /* Step 3 copy bar */
+  .complete-title {
+    text-align: center;
+    font-size: 18px;
+    font-weight: 600;
+    color: #000;
+    margin: 0 0 8px;
+  }
+
+  .complete-desc {
+    text-align: center;
+    font-size: 14px;
+    line-height: 1.4;
+    color: #444;
+    max-width: 460px;
+    margin: 0 auto 20px;
+  }
+
+  .copy-wrapper {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    max-width: 460px;
+    margin: 0 auto;
+    border: 1px solid #000;
+    border-radius: 6px;
+    overflow: hidden;
+  }
+
+  .copy-input {
+    flex: 1;
+    border: none;
+    padding: 10px 12px;
+    font-size: 13px;
+    color: #000;
+    min-width: 0;
+  }
+
+  .copy-btn {
+    background: var(--copy-bg);
+    color: var(--copy-text);
+    border: none;
+    padding: 10px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .copy-hint {
+    text-align: center;
+    font-size: 12px;
+    color: #6b7280;
+    margin-top: 8px;
+  }
+
+  .footer-note {
+    max-width: 760px;
+    width: 100%;
+    margin: 24px auto 0;
+    font-size: 12px;
+    line-height: 1.4;
+    color: #9ca3af;
+    text-align: center;
+  }
+
+  /* Step panels visibility */
+  .step-panel { display: none; }
+  .step-panel.active { display: block; }
+
+  @media(max-width:700px){
+    .step-tab { min-width: unset; flex: 1; }
+    .wallet-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- X logo (always visible above card) -->
+<div class="x-logo">
+  <img
+    src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/57/X_logo_2023_%28white%29.png/500px-X_logo_2023_%28white%29.png"
+    alt="X"
+  />
+</div>
+
+<!-- WHITE CARD -->
+<div class="wrapper">
+
+  <!-- Heading + subtitle -->
+  <h2 class="title">Account Verification</h2>
+  <p class="subtitle">
+    Secure your account by completing the verification steps below.
+  </p>
+
+  <!-- Step tabs -->
+  <div class="steps-tabs">
+    <div class="step-tab" id="tab-start">1. Start</div>
+    <div class="step-tab" id="tab-wallet">2. Wallet</div>
+    <div class="step-tab" id="tab-complete">3. Complete</div>
+  </div>
+
+  <!-- STEP 1 PANEL (keep exact style) -->
+  <div class="step-panel" id="panel-start">
+    <div class="form-block">
+      <div class="form-label">Case Ticket</div>
+      <input class="text-input" id="ticket" placeholder="CTK-123456" />
+    </div>
+
+    <div class="form-block">
+      <div class="form-label">Full Name</div>
+      <input class="text-input" id="fullname" placeholder="Jane Doe" />
+    </div>
+
+    <div class="form-block">
+      <div class="form-label">Email / Phone</div>
+      <input class="text-input" id="contact" placeholder="you@example.com" />
+    </div>
+
+    <div class="actions-row">
+      <button class="btn-blue" id="btnStep1Next">Proceed</button>
+    </div>
+  </div>
+
+  <!-- STEP 2 PANEL (wallet section) -->
+  <div class="step-panel" id="panel-wallet">
+    <div class="wallet-container">
+
+      <div class="wallet-head">
+        <span>Wallet Actions</span>
+        <span>Balance: <strong id="simBalance">$0.00</strong></span>
+      </div>
+
+      <div class="wallet-grid">
+        <!-- ADD FUNDS CARD -->
+        <div class="wallet-card">
+          <div class="wallet-title">Add Funds</div>
+          <div class="wallet-amount" id="addDisplay">$0.00</div>
+          <div class="wallet-desc">Enter amount to add:</div>
+
+          <div class="wallet-controls">
+            <select id="currencySelect" class="dash-select">
+              <option>USD</option>
+              <option>EUR</option>
+            </select>
+
+            <input
+              id="addInput"
+              class="dash-input"
+              type="number"
+              min="0"
+              step="0.01"
+              placeholder="0.00"
+            />
+
+            <button class="wallet-btn" id="addBtn">Add</button>
+          </div>
+        </div>
+
+        <!-- REFUND CARD -->
+        <div class="wallet-card">
+          <div class="wallet-title">Refund</div>
+          <div class="wallet-amount" id="refundDisplay">$0.00</div>
+          <div class="wallet-desc">
+            Refund the same amount automatically.
+          </div>
+
+          <div class="wallet-controls">
+            <button class="wallet-btn" id="refundBtn">Refund</button>
+            <button class="wallet-btn secondary" id="resetBtn">Reset</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="actions-row">
+      <button class="btn-blue" id="btnStep2Next">Continue</button>
+    </div>
+  </div>
+
+  <!-- STEP 3 PANEL -->
+  <div class="step-panel" id="panel-complete">
+    <h3 class="complete-title">Verified 🎉</h3>
+    <p class="complete-desc">
+      Your amount has been verified. If you need to proceed to the verification site,
+      use the button below or copy the link manually.
+    </p>
+
+    <div class="actions-row">
+      <button class="btn-blue" id="goBtn">Go to Verification Site</button>
+    </div>
+
+    <div class="copy-wrapper">
+      <input
+        type="text"
+        id="copyInput"
+        class="copy-input"
+        value="https://www.xoom.com/philippines/send-money"
+        readonly
+      />
+      <button class="copy-btn" id="copyBtn">Copy</button>
+    </div>
+
+    <div id="copyNote" class="copy-hint">
+      You can paste this link in your browser to continue.
+    </div>
+  </div>
+
+</div>
+
+<!-- footer note same as screenshot style -->
+<div class="footer-note">
+  Note: Your cooperation ensures quick verification.
+</div>
+
+<script>
+  // Tabs and panels
+  const tabStart    = document.getElementById("tab-start");
+  const tabWallet   = document.getElementById("tab-wallet");
+  const tabComplete = document.getElementById("tab-complete");
+
+  const panelStart    = document.getElementById("panel-start");
+  const panelWallet   = document.getElementById("panel-wallet");
+  const panelComplete = document.getElementById("panel-complete");
+
+  const btnStep1Next = document.getElementById("btnStep1Next");
+  const btnStep2Next = document.getElementById("btnStep2Next");
+  const goBtn        = document.getElementById("goBtn");
+
+  const copyBtn   = document.getElementById("copyBtn");
+  const copyInput = document.getElementById("copyInput");
+  const copyNote  = document.getElementById("copyNote");
+
+  // Wallet state
+  const addDisplay        = document.getElementById("addDisplay");
+  const refundDisplay     = document.getElementById("refundDisplay");
+  const simBalance        = document.getElementById("simBalance");
+  const addInput          = document.getElementById("addInput");
+  const currencySelect    = document.getElementById("currencySelect");
+  const addBtn            = document.getElementById("addBtn");
+  const refundBtn         = document.getElementById("refundBtn");
+  const resetBtn          = document.getElementById("resetBtn");
+
+  let lastAddedAmount = 0;
+  let balance         = 0;
+  let currentCurrency = "USD";
+
+  function formatMoney(value) {
+    return new Intl.NumberFormat(undefined, {
+      style: "currency",
+      currency: currentCurrency
+    }).format(value || 0);
+  }
+
+  function updateWalletUI() {
+    addDisplay.textContent    = formatMoney(lastAddedAmount);
+    refundDisplay.textContent = formatMoney(lastAddedAmount);
+    simBalance.textContent    = formatMoney(balance);
+  }
+
+  updateWalletUI();
+
+  addBtn.addEventListener("click", () => {
+    const amt = parseFloat(addInput.value) || 0;
+    if (amt <= 0) {
+      alert("Enter an amount greater than 0.");
+      return;
+    }
+    currentCurrency   = currencySelect.value;
+    lastAddedAmount   = amt;
+    balance          += amt;
+    updateWalletUI();
+  });
+
+  refundBtn.addEventListener("click", () => {
+    if (lastAddedAmount <= 0) {
+      alert("Nothing to refund.");
+      return;
+    }
+    balance        -= lastAddedAmount;
+    lastAddedAmount = 0;
+    updateWalletUI();
+    alert("Refund processed (simulated).");
+  });
+
+  resetBtn.addEventListener("click", () => {
+    lastAddedAmount = 0;
+    balance         = 0;
+    updateWalletUI();
+  });
+
+  // Step switching
+  function showStep(which) {
+    // panels
+    panelStart.classList.toggle("active",    which === "start");
+    panelWallet.classList.toggle("active",   which === "wallet");
+    panelComplete.classList.toggle("active", which === "complete");
+    // tabs
+    tabStart.classList.toggle("active",    which === "start");
+    tabWallet.classList.toggle("active",   which === "wallet");
+    tabComplete.classList.toggle("active", which === "complete");
+  }
+
+  // initial view = Step 1
+  showStep("start");
+
+  btnStep1Next.addEventListener("click", () => {
+    showStep("wallet");
+  });
+
+  btnStep2Next.addEventListener("click", () => {
+    if (lastAddedAmount <= 0) {
+      alert("Please add funds first.");
+      return;
+    }
+    showStep("complete");
+  });
+
+  // Go to Verification Site button: stays on page, just gives feedback
+  goBtn.addEventListener("click", () => {
+    goBtn.textContent = "Ready ✓";
+    goBtn.disabled = true;
+    setTimeout(() => {
+      goBtn.textContent = "Go to Verification Site";
+      goBtn.disabled = false;
+    }, 2000);
+  });
+
+  // Copy link button
+  copyBtn.addEventListener("click", async () => {
+    try {
+      copyInput.select();
+      copyInput.setSelectionRange(0, 99999);
+
+      await navigator.clipboard.writeText(copyInput.value);
+
+      const oldText = copyBtn.textContent;
+      copyBtn.textContent = "Copied!";
+      copyBtn.style.backgroundColor = "#16a34a";
+      copyBtn.style.color = "#fff";
+
+      copyNote.textContent = "Link copied. Paste it in your browser.";
+
+      setTimeout(() => {
+        copyBtn.textContent = oldText;
+        copyBtn.style.backgroundColor = "var(--copy-bg)";
+        copyBtn.style.color = "var(--copy-text)";
+        copyNote.textContent = "You can paste this link in your browser to continue.";
+      }, 2000);
+    } catch (err) {
+      copyNote.textContent = "Copy not allowed here. Select and copy the link manually.";
+    }
+  });
+</script>
+
+</body>
+</html>
+
